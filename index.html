@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Roche Medical Tools</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        :root {
+            --roche-blue: #0066CC;
+            --roche-dark: #0B1E3B;
+            --roche-light: #E6F0FA;
+            --text-main: #334155;
+            --bg-color: #F8FAFC;
+            --success: #10B981;
+            --warning: #F59E0B;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            margin: 0;
+            color: var(--text-main);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+        }
+
+        /* Mobile Container Simulation */
+        .app-container {
+            width: 100%;
+            max-width: 480px;
+            background: white;
+            height: 100%;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 0 20px rgba(0,0,0,0.05);
+            overflow: hidden;
+        }
+
+        /* LOGIN SCREEN STYLES */
+        .login-screen {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: white;
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 40px;
+            text-align: center;
+            animation: fadeIn 0.5s ease-in-out;
+            transition: opacity 0.5s ease;
+        }
+
+        .login-logo {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--roche-dark);
+            margin-bottom: 10px;
+            letter-spacing: 1px;
+        }
+        .login-logo span { color: var(--roche-blue); }
+        
+        .login-subtitle {
+            font-size: 14px;
+            color: #64748b;
+            margin-bottom: 40px;
+        }
+
+        .login-form {
+            width: 100%;
+            text-align: left;
+        }
+
+        /* HEADER */
+        .header {
+            background: var(--roche-dark);
+            color: white;
+            padding: 20px;
+            padding-top: 40px; /* Safe area for mobile */
+            border-bottom-left-radius: 20px;
+            border-bottom-right-radius: 20px;
+            box-shadow: 0 4px 15px rgba(11, 30, 59, 0.2);
+            z-index: 10;
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .logo { font-size: 18px; font-weight: 700; letter-spacing: 1px; }
+        .logo span { color: var(--roche-blue); }
+
+        .user-profile { display: flex; align-items: center; gap: 10px; font-size: 12px; }
+        .avatar { width: 30px; height: 30px; background: rgba(255,255,255,0.2); border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+
+        .header-title h1 { margin: 0; font-size: 24px; }
+        .header-title p { margin: 5px 0 0 0; font-size: 12px; opacity: 0.7; }
+
+        /* MAIN CONTENT */
+        .content {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        /* CALCULATOR CARD */
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+            border: 1px solid #f1f5f9;
+            margin-bottom: 20px;
+        }
+
+        .form-group { margin-bottom: 15px; }
+        .form-label { display: block; font-size: 12px; font-weight: 600; color: #64748b; margin-bottom: 5px; }
+        
+        .input-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+        
+        .form-input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--roche-dark);
+            outline: none;
+            transition: all 0.3s;
+        }
+
+        .form-input:focus { border-color: var(--roche-blue); box-shadow: 0 0 0 3px rgba(0, 102, 204, 0.1); }
+        .input-suffix { position: absolute; right: 15px; font-size: 12px; color: #94a3b8; }
+
+        .btn-calc {
+            width: 100%;
+            background: var(--roche-blue);
+            color: white;
+            border: none;
+            padding: 15px;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+            margin-top: 10px;
+        }
+        .btn-calc:active { transform: scale(0.98); }
+
+        /* RESULT BOX */
+        .result-box {
+            background: linear-gradient(135deg, #0066CC, #0B1E3B);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            color: white;
+            margin-top: 20px;
+            display: none; /* Hidden by default */
+            animation: slideDown 0.4s ease-out;
+        }
+
+        @keyframes slideDown { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        .res-label { font-size: 10px; text-transform: uppercase; letter-spacing: 1px; opacity: 0.8; }
+        .res-value { font-size: 36px; font-weight: 700; margin: 5px 0; }
+        .res-note { font-size: 11px; background: rgba(255,255,255,0.2); padding: 5px 10px; border-radius: 20px; display: inline-block; }
+
+        /* SUPPORT SECTION */
+        .section-title { font-size: 14px; font-weight: 700; color: var(--roche-dark); margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; }
+        
+        .support-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        
+        .support-card {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .support-card:hover { border-color: var(--roche-blue); transform: translateY(-2px); box-shadow: 0 5px 15px rgba(0, 102, 204, 0.1); }
+        
+        .icon-circle {
+            width: 40px; height: 40px; border-radius: 50%; margin: 0 auto 10px auto;
+            display: flex; align-items: center; justify-content: center; font-size: 18px;
+        }
+        
+        .sc-ai .icon-circle { background: var(--roche-light); color: var(--roche-blue); }
+        .sc-human .icon-circle { background: #FEF3C7; color: #D97706; }
+        
+        .sc-title { font-size: 12px; font-weight: 700; color: var(--text-main); }
+        .sc-desc { font-size: 10px; color: #64748b; margin-top: 2px; }
+
+        /* MODALS */
+        .modal-overlay {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5); z-index: 50;
+            display: none; justify-content: center; align-items: flex-end;
+        }
+        .modal-overlay.active { display: flex; }
+
+        .modal-content {
+            background: white; width: 100%; height: 85%;
+            border-top-left-radius: 25px; border-top-right-radius: 25px;
+            display: flex; flex-direction: column;
+            animation: slideUp 0.3s ease-out;
+        }
+        
+        /* SUCCESS MODAL SPECIFIC */
+        .success-content {
+            background: white; width: 90%; max-width: 350px; height: auto;
+            border-radius: 20px; padding: 30px 20px;
+            display: flex; flex-direction: column; align-items: center; text-align: center;
+            animation: fadeIn 0.3s ease-out;
+            align-self: center;
+        }
+
+        @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+
+        .modal-header {
+            padding: 15px 20px; border-bottom: 1px solid #eee;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        
+        .close-btn { background: none; border: none; font-size: 20px; cursor: pointer; color: #666; }
+
+        /* CHAT UI */
+        .chat-body { flex: 1; padding: 20px; overflow-y: auto; background: #e5ddd5; display: flex; flex-direction: column; gap: 15px; }
+        .chat-input-area { padding: 15px; border-top: 1px solid #eee; background: white; display: flex; gap: 10px; }
+        .chat-input { flex: 1; padding: 10px; border: 1px solid #ddd; border-radius: 20px; outline: none; }
+        .send-btn { width: 40px; height: 40px; background: var(--roche-blue); color: white; border-radius: 50%; border: none; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+
+        .msg { max-width: 80%; padding: 10px 15px; border-radius: 12px; font-size: 13px; line-height: 1.4; position: relative; }
+        .msg.bot { background: white; align-self: flex-start; border-top-left-radius: 0; }
+        .msg.user { background: #DCF8C6; align-self: flex-end; border-top-right-radius: 0; }
+        .typing { font-size: 10px; color: #666; margin-left: 10px; display: none; }
+
+        /* SCHEDULE UI */
+        .schedule-body { padding: 20px; flex: 1; }
+        .rep-profile { display: flex; align-items: center; gap: 15px; margin-bottom: 25px; padding: 15px; background: #f8fafc; border-radius: 12px; }
+        .rep-img { width: 50px; height: 50px; background: #ccc; border-radius: 50%; object-fit: cover; }
+        
+        .calendar-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 15px; }
+        .time-slot { 
+            padding: 10px; border: 1px solid #ddd; border-radius: 8px; text-align: center; font-size: 13px; cursor: pointer; 
+        }
+        .time-slot:hover, .time-slot.selected { background: var(--roche-blue); color: white; border-color: var(--roche-blue); }
+        .time-slot.disabled { opacity: 0.4; cursor: not-allowed; text-decoration: line-through; }
+        
+        /* SUCCESS ANIMATION */
+        .checkmark-circle {
+            width: 60px; height: 60px; border-radius: 50%; background: #10B981;
+            display: flex; align-items: center; justify-content: center; color: white; font-size: 30px;
+            margin-bottom: 20px;
+        }
+        
+        .meet-link-box {
+            background: #f1f5f9; border: 1px solid #ddd; padding: 10px; border-radius: 8px; width: 100%;
+            display: flex; align-items: center; gap: 10px; margin-top: 15px;
+        }
+        
+        .meet-icon { width: 30px; height: 30px; }
+
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        
+        <!-- LOGIN SCREEN -->
+        <div id="loginScreen" class="login-screen">
+            <div class="login-logo">Roche<span>Connect</span></div>
+            <div class="login-subtitle">HCP Portal za Srbiju</div>
+            
+            <div class="login-form">
+                <div class="form-group">
+                    <label class="form-label">Ime i Prezime</label>
+                    <div class="input-wrapper">
+                        <input type="text" id="loginName" class="form-input" placeholder="Npr. Dr Marko Petrović">
+                        <span class="input-suffix"><i class="fas fa-user"></i></span>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Broj Licence</label>
+                    <div class="input-wrapper">
+                        <input type="number" id="loginLicense" class="form-input" placeholder="Unesite broj licence">
+                        <span class="input-suffix"><i class="fas fa-id-card"></i></span>
+                    </div>
+                </div>
+
+                <button class="btn-calc" onclick="handleLogin()">Prijavi se <i class="fas fa-arrow-right" style="margin-left:5px;"></i></button>
+                <div style="text-align: center; font-size: 10px; color: #94a3b8; margin-top: 20px;">
+                    Pristup dozvoljen samo verifikovanim lekarima.
+                </div>
+            </div>
+        </div>
+
+        <!-- MAIN APP CONTENT (Initially Hidden) -->
+        <div id="appContent" style="display: none; height: 100%; flex-direction: column;">
+            
+            <!-- Header -->
+            <div class="header">
+                <div class="header-top">
+                    <div class="logo">Roche<span>Connect</span></div>
+                    <div class="user-profile">
+                        <span id="headerUserName">Dr Marko</span>
+                        <div class="avatar"><i class="fas fa-user-md"></i></div>
+                    </div>
+                </div>
+                <div class="header-title">
+                    <h1>Klinički Alati</h1>
+                    <p>Podrška u donošenju odluka</p>
+                </div>
+            </div>
+
+            <!-- Content -->
+            <div class="content">
+                
+                <!-- Calculator -->
+                <div class="card">
+                    <h3 style="margin-top: 0; color: var(--roche-dark); margin-bottom: 20px;">Kalkulator Doze</h3>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Težina pacijenta</label>
+                        <div class="input-wrapper">
+                            <input type="number" id="weightInput" class="form-input" placeholder="0">
+                            <span class="input-suffix">kg</span>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Starost pacijenta</label>
+                        <div class="input-wrapper">
+                            <input type="number" id="ageInput" class="form-input" placeholder="0">
+                            <span class="input-suffix">god</span>
+                        </div>
+                    </div>
+
+                    <button class="btn-calc" onclick="calculateDose()">Izračunaj Dozu</button>
+
+                    <!-- Hidden Result -->
+                    <div id="resultBox" class="result-box">
+                        <div class="res-label">Preporučena Doza</div>
+                        <div class="res-value" id="doseValue">400 mg</div>
+                        <div class="res-note" id="doseFreq">2x Dnevno</div>
+                        <div style="margin-top: 10px; font-size: 10px; opacity: 0.7;">Napomena: Prilagođeno za >65 god.</div>
+                    </div>
+                </div>
+
+                <!-- Support Options -->
+                <div class="section-title">
+                    Potrebna Vam je pomoć?
+                </div>
+
+                <div class="support-grid">
+                    <!-- AI Bot Trigger -->
+                    <div class="support-card sc-ai" onclick="openModal('chatModal')">
+                        <div class="icon-circle"><i class="fas fa-robot"></i></div>
+                        <div class="sc-title">Pitaj AI Bota</div>
+                        <div class="sc-desc">Instant provera protokola</div>
+                    </div>
+
+                    <!-- Human Schedule Trigger -->
+                    <div class="support-card sc-human" onclick="openModal('scheduleModal')">
+                        <div class="icon-circle"><i class="fas fa-user-tie"></i></div>
+                        <div class="sc-title">Zakaži Savetnika</div>
+                        <div class="sc-desc">Video poziv ili poseta</div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 1: CHAT BOT -->
+    <div id="chatModal" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-header" style="background: #075e54; color: white;">
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <div style="width: 30px; height: 30px; background: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #075e54;"><i class="fas fa-robot"></i></div>
+                    <div>
+                        <div style="font-weight: bold; font-size: 14px;">Roche Protocol Bot</div>
+                        <div style="font-size: 10px; opacity: 0.8;">Online</div>
+                    </div>
+                </div>
+                <button class="close-btn" style="color: white;" onclick="closeModal('chatModal')">&times;</button>
+            </div>
+            <div class="chat-body" id="chatBody">
+                <div class="msg bot">
+                    Zdravo <span id="botGreetingName">Dr Marko</span> 👋. <br>Ja sam Vaš asistent za protokole. Kako Vam mogu pomoći oko doziranja ili pripreme leka?
+                </div>
+                <div class="typing" id="typingIndicator">Bot kuca...</div>
+            </div>
+            <div class="chat-input-area">
+                <input type="text" class="chat-input" id="chatInput" placeholder="Napišite pitanje..." onkeypress="handleEnter(event)">
+                <button class="send-btn" onclick="sendMessage()"><i class="fas fa-paper-plane"></i></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 2: SCHEDULE -->
+    <div id="scheduleModal" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div style="font-weight: bold; color: var(--roche-dark);">Zakažite konsultaciju</div>
+                <button class="close-btn" onclick="closeModal('scheduleModal')">&times;</button>
+            </div>
+            <div class="schedule-body">
+                <div class="rep-profile">
+                    <img src="https://ui-avatars.com/api/?name=Petar+Ilic&background=0D8ABC&color=fff" class="rep-img">
+                    <div>
+                        <div style="font-weight: bold; color: var(--roche-dark);">Petar Ilić</div>
+                        <div style="font-size: 12px; color: #666;">Vaš Roche Savetnik</div>
+                        <div style="font-size: 10px; color: #10B981; margin-top: 3px;"><i class="fas fa-circle" style="font-size: 6px;"></i> Dostupan danas</div>
+                    </div>
+                </div>
+
+                <div style="margin-bottom: 20px;">
+                    <label class="form-label">Izaberite temu:</label>
+                    <select class="form-input" style="font-size: 14px;">
+                        <option>Diskusija o pacijentu (Kompleksan slučaj)</option>
+                        <option>Nove kliničke studije</option>
+                        <option>Administrativna pitanja</option>
+                    </select>
+                </div>
+
+                <label class="form-label">Slobodni termini (Danas):</label>
+                <div class="calendar-grid">
+                    <div class="time-slot disabled">09:00</div>
+                    <div class="time-slot disabled">10:30</div>
+                    <div class="time-slot selected">11:00</div>
+                    <div class="time-slot">13:15</div>
+                    <div class="time-slot">14:30</div>
+                    <div class="time-slot">15:00</div>
+                </div>
+
+                <button class="btn-calc" style="margin-top: 30px;" onclick="confirmSchedule()">Potvrdi Termin (11:00)</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- SUCCESS MODAL (HIDDEN BY DEFAULT) -->
+    <div id="successModal" class="modal-overlay" style="align-items: center;">
+        <div class="success-content">
+            <div class="checkmark-circle">
+                <i class="fas fa-check"></i>
+            </div>
+            <h3 style="margin: 0 0 10px 0; color: #0B1E3B;">Sastanak Potvrđen!</h3>
+            <p style="font-size: 12px; color: #64748b; margin: 0;">
+                Termin je rezervisan. Petar Ilić je obavešten.
+            </p>
+            
+            <div class="meet-link-box">
+                <img src="https://fonts.gstatic.com/s/i/productlogos/meet_2020q4/v6/web-512dp/logo_meet_2020q4_color_2x_web_512dp.png" class="meet-icon">
+                <div style="text-align: left; flex: 1;">
+                    <div style="font-size: 10px; color: #64748b; font-weight: bold;">GOOGLE MEET LINK</div>
+                    <div style="font-size: 12px; color: #0066CC; font-weight: bold;">meet.google.com/abc-defg-hij</div>
+                </div>
+                <button style="border: none; background: transparent; color: #666; cursor: pointer;"><i class="far fa-copy"></i></button>
+            </div>
+
+            <button class="btn-calc" style="background: #f1f5f9; color: #333; margin-top: 20px; font-weight: normal;" onclick="closeModal('successModal')">Zatvori</button>
+        </div>
+    </div>
+
+    <script>
+        // LOGIN LOGIC
+        function handleLogin() {
+            const name = document.getElementById('loginName').value;
+            const license = document.getElementById('loginLicense').value;
+
+            // Jednostavna validacija - samo da nije prazno
+            if (!name || !license) {
+                alert("Molimo Vas da popunite sva polja.");
+                return;
+            }
+
+            // Ažuriranje imena u aplikaciji na osnovu unosa
+            document.getElementById('headerUserName').textContent = name;
+            document.getElementById('botGreetingName').textContent = name;
+
+            // Animacija tranzicije
+            const loginScreen = document.getElementById('loginScreen');
+            loginScreen.style.opacity = '0';
+            
+            setTimeout(() => {
+                loginScreen.style.display = 'none';
+                document.getElementById('appContent').style.display = 'flex';
+            }, 500);
+        }
+
+        // Add event listeners for enter key on login
+        document.getElementById('loginName').addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') document.getElementById('loginLicense').focus();
+        });
+        document.getElementById('loginLicense').addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') handleLogin();
+        });
+
+        // CALCULATOR LOGIC
+        function calculateDose() {
+            const weight = parseFloat(document.getElementById('weightInput').value);
+            const age = parseFloat(document.getElementById('ageInput').value);
+            const resultBox = document.getElementById('resultBox');
+            const doseValue = document.getElementById('doseValue');
+            const doseFreq = document.getElementById('doseFreq');
+
+            if (!weight || !age) {
+                alert("Molimo unesite težinu i starost.");
+                return;
+            }
+
+            // Logic Simulation
+            let dose = 0;
+            let freq = "1x Dnevno";
+
+            if (weight < 60) {
+                dose = 200;
+            } else {
+                dose = 400;
+                freq = "2x Dnevno";
+            }
+
+            if (age > 65) {
+                freq += " (Prilagođeno)";
+            }
+
+            doseValue.textContent = dose + " mg";
+            doseFreq.textContent = freq;
+            
+            resultBox.style.display = 'block';
+        }
+
+        // MODAL LOGIC
+        function openModal(id) {
+            document.getElementById(id).classList.add('active');
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.remove('active');
+        }
+
+        // CHAT LOGIC
+        function handleEnter(e) {
+            if (e.key === 'Enter') sendMessage();
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const body = document.getElementById('chatBody');
+            const typing = document.getElementById('typingIndicator');
+            const text = input.value;
+
+            if (!text) return;
+
+            // User Msg
+            const userDiv = document.createElement('div');
+            userDiv.className = 'msg user';
+            userDiv.textContent = text;
+            body.insertBefore(userDiv, typing);
+            
+            input.value = '';
+            body.scrollTop = body.scrollHeight;
+
+            // Bot Simulation
+            typing.style.display = 'block';
+            
+            setTimeout(() => {
+                typing.style.display = 'none';
+                const botDiv = document.createElement('div');
+                botDiv.className = 'msg bot';
+                
+                const lowerText = text.toLowerCase();
+
+                // Advanced Bot Logic
+                if (lowerText.includes('kontraindikacij') || lowerText.includes('sme li')) {
+                    botDiv.innerHTML = '<b>Kontraindikacije:</b><br>Lek je kontraindikovan kod pacijenata sa preosetljivošću na aktivnu supstancu i kod teške insuficijencije bubrega (ClCr < 30 ml/min).';
+                } else if (lowerText.includes('čuvanj') || lowerText.includes('temp') || lowerText.includes('frižider')) {
+                    botDiv.innerHTML = '<b>Čuvanje:</b><br>Lek čuvati u frižideru (2°C – 8°C). Ne zamrzavati. Čuvati u originalnom pakovanju radi zaštite od svetlosti.';
+                } else if (lowerText.includes('doz') || lowerText.includes('kalkul')) {
+                    botDiv.innerHTML = 'Preporučena početna doza je 400mg dva puta dnevno. Za pacijente >65 godina, razmotrite smanjenje na 200mg. <br><br>Koristite <b>Kalkulator Doze</b> na početnoj strani za preciznu procenu.';
+                } else if (lowerText.includes('nuspojav') || lowerText.includes('reakcij')) {
+                    botDiv.innerHTML = 'Najčešće nuspojave su mučnina i umor. U slučaju ozbiljnih reakcija (gradus 3/4), terapiju treba privremeno obustaviti.';
+                } else if (lowerText.includes('interakci')) {
+                    botDiv.innerHTML = 'Izbegavati istovremenu primenu sa jakim CYP3A4 inhibitorima jer mogu povećati koncentraciju leka u plazmi.';
+                } else {
+                    botDiv.innerHTML = 'Razumeo sam. Proveravam bazu protokola... <br><br>Evo kompletnog dokumenta sa smernicama: <div style="background: #f1f5f9; padding: 5px; margin-top: 5px; border-radius: 4px; display: flex; align-items: center; gap: 5px; border: 1px solid #eee;"><i class="fas fa-file-pdf" style="color: #ef4444;"></i> <span style="color:#0066CC; font-weight:bold;">SOP_General.pdf</span></div>';
+                }
+                
+                body.appendChild(botDiv);
+                body.scrollTop = body.scrollHeight;
+            }, 1500);
+        }
+
+        // SCHEDULE LOGIC
+        const slots = document.querySelectorAll('.time-slot');
+        let selectedTime = "11:00"; // Default
+
+        slots.forEach(slot => {
+            slot.addEventListener('click', function() {
+                if(this.classList.contains('disabled')) return;
+                slots.forEach(s => s.classList.remove('selected'));
+                this.classList.add('selected');
+                selectedTime = this.textContent;
+                document.querySelector('.btn-calc').textContent = `Potvrdi Termin (${selectedTime})`;
+            });
+        });
+
+        function confirmSchedule() {
+            // Close Schedule Modal
+            closeModal('scheduleModal');
+            
+            // Open Success Modal
+            setTimeout(() => {
+                openModal('successModal');
+            }, 300);
+        }
+
+    </script>
+</body>
+</html>
